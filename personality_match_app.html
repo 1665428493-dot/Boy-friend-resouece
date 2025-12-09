@@ -1,0 +1,272 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>性格与未来男友适配测试</title>
+<style>
+  body{font-family: system-ui, -apple-system, "Helvetica Neue", Arial; max-width:980px;margin:18px auto;padding:20px;color:#111;}
+  header{display:flex;align-items:center;gap:12px}
+  h1{margin:0;font-size:20px}
+  .intro{background:#f6f8fb;padding:12px;border-radius:8px;margin:12px 0;}
+  .question{padding:10px;border-bottom:1px solid #eee;}
+  .q-text{margin-bottom:8px}
+  .options label{margin-right:14px;cursor:pointer}
+  .btn-row{margin:18px 0;display:flex;gap:10px}
+  button{background:#2563eb;color:white;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
+  button.secondary{background:#e5e7eb;color:#111}
+  .result{background:#fff6ea;padding:14px;border-radius:8px;margin-top:18px;border:1px solid #f4d6a0}
+  .trait{margin:8px 0;padding:10px;border-radius:6px;background:#fff}
+  .bar{height:10px;background:#e6eefc;border-radius:6px;overflow:hidden}
+  .bar > i{display:block;height:100%;background:#2b6ef6}
+  footer{margin:28px 0;color:#666;font-size:13px}
+  .small{font-size:13px;color:#555}
+  .hidden{display:none}
+  canvas{max-width:100%}
+</style>
+</head>
+<body>
+<header>
+  <img src="" alt="" style="width:48px;height:48px;border-radius:8px;background:#eef;display:inline-block">
+  <div>
+    <h1>性格与未来男友适配测试（50题）</h1>
+    <div class="small">四点量表：非常符合 / 符合 / 不符合 / 非常不符合</div>
+  </div>
+</header>
+
+<div class="intro">
+  <strong>说明：</strong> 本测试包含50题，基于五大人格（开放性、尽责性、外向性、宜人性、情绪稳定性）设计。完成后会给出你的性格优势/弱点分析，并推荐最适配你的未来男友/丈夫类型与相处建议。此测试仅供参考，不作诊断。
+</div>
+
+<form id="quiz">
+  <div id="questions"></div>
+
+  <div class="btn-row">
+    <button type="button" id="submitBtn">提交并查看结果</button>
+    <button type="button" id="fillRandom" class="secondary">随机填充（测试用）</button>
+    <button type="button" id="reset" class="secondary">重置</button>
+  </div>
+</form>
+
+<div id="result" class="result hidden" role="status" aria-live="polite"></div>
+
+<footer>
+  <div>你可以把这个HTML文件放到任意服务器或直接打开查看（离线可用）。需要把它放在线上才能拥有真实网址。</div>
+</footer>
+
+<script>
+// --- 问题与映射（50题）---
+// 每题对象：{id, text, trait, direction} direction: 1 means positively keyed, -1 means reverse keyed
+const traitNames = {O:'开放性', C:'尽责性', E:'外向性', A:'宜人性', N:'情绪稳定性（低N更稳定）'};
+const questions = [
+/* We'll generate 50 concise items balanced across traits. */
+{ id:1, text:"我喜欢尝试新事物和新想法。", trait:"O", dir:1},
+{ id:2, text:"我通常会按计划完成任务。", trait:"C", dir:1},
+{ id:3, text:"我在社交场合感觉很自在。", trait:"E", dir:1},
+{ id:4, text:"我倾向于体谅和帮助他人。", trait:"A", dir:1},
+{ id:5, text:"我在压力下很容易紧张或担心。", trait:"N", dir:-1},
+{ id:6, text:"我喜欢艺术、音乐或富有想象力的活动。", trait:"O", dir:1},
+{ id:7, text:"我会注意细节并守时。", trait:"C", dir:1},
+{ id:8, text:"我喜欢与人交谈并结交新朋友。", trait:"E", dir:1},
+{ id:9, text:"我通常信任和相信别人。", trait:"A", dir:1},
+{ id:10, text:"我能快速从失落或挫折中恢复。", trait:"N", dir:1},
+{ id:11, text:"我对抽象或理论性的话题感兴趣。", trait:"O", dir:1},
+{ id:12, text:"我会计划长期目标并为之努力。", trait:"C", dir:1},
+{ id:13, text:"我喜欢成为注意力的中心。", trait:"E", dir:1},
+{ id:14, text:"我在冲突中倾向于寻找和解。", trait:"A", dir:1},
+{ id:15, text:"我经常感到心情波动较大。", trait:"N", dir:-1},
+{ id:16, text:"我愿意接受新观点并改变想法。", trait:"O", dir:1},
+{ id:17, text:"我在工作/学习上自我要求较高。", trait:"C", dir:1},
+{ id:18, text:"我喜欢组织或参加聚会活动。", trait:"E", dir:1},
+{ id:19, text:"我会耐心倾听别人的想法与感受。", trait:"A", dir:1},
+{ id:20, text:"我容易对小事生气或焦虑。", trait:"N", dir:-1},
+{ id:21, text:"我对文化、历史或哲学话题感兴趣。", trait:"O", dir:1},
+{ id:22, text:"我会把事情做到最好而不是草率完成。", trait:"C", dir:1},
+{ id:23, text:"陌生人容易吸引我的注意和好奇。", trait:"E", dir:1},
+{ id:24, text:"我愿意为别人牺牲一些自己的利益。", trait:"A", dir:1},
+{ id:25, text:"我常常对自己的表现感到不满意并自我批评。", trait:"N", dir:-1},
+{ id:26, text:"我常发现新方法解决问题。", trait:"O", dir:1},
+{ id:27, text:"我为人可靠，朋友可以依靠我。", trait:"C", dir:1},
+{ id:28, text:"我喜欢团队合作胜过单打独斗。", trait:"E", dir:1},
+{ id:29, text:"我通常不会恶意批评他人。", trait:"A", dir:1},
+{ id:30, text:"我在压力情境下容易失眠或苦恼。", trait:"N", dir:-1},
+{ id:31, text:"我对新奇事物持开放态度。", trait:"O", dir:1},
+{ id:32, text:"我会按时完成分配给我的任务。", trait:"C", dir:1},
+{ id:33, text:"我常主动发起聊天或活动。", trait:"E", dir:1},
+{ id:34, text:"我会考虑别人的需求并给予支持。", trait:"A", dir:1},
+{ id:35, text:"我很难放松，经常担心未来。", trait:"N", dir:-1},
+{ id:36, text:"我喜欢探索不同的兴趣与爱好。", trait:"O", dir:1},
+{ id:37, text:"我能在限定时间内高效完成任务。", trait:"C", dir:1},
+{ id:38, text:"我在群体中表现得很外向和活跃。", trait:"E", dir:1},
+{ id:39, text:"我倾向于以合作而不是对抗解决问题。", trait:"A", dir:1},
+{ id:40, text:"我常因小事情感到烦恼。", trait:"N", dir:-1},
+{ id:41, text:"我喜欢想象不同可能性并做白日梦。", trait:"O", dir:1},
+{ id:42, text:"我会坚持完成枯燥或重复性的工作。", trait:"C", dir:1},
+{ id:43, text:"我喜欢在社交活动中活跃参与。", trait:"E", dir:1},
+{ id:44, text:"别人常说我是一个好相处的人。", trait:"A", dir:1},
+{ id:45, text:"我容易感到沮丧或无助。", trait:"N", dir:-1},
+{ id:46, text:"我愿意尝试不同的思维方式解决问题。", trait:"O", dir:1},
+{ id:47, text:"我会设定清晰的日程并遵守。", trait:"C", dir:1},
+{ id:48, text:"我在人多的场合感到精力充沛。", trait:"E", dir:1},
+{ id:49, text:"我在团队中通常关注集体和谐。", trait:"A", dir:1},
+{ id:50, text:"我在困难时刻能保持情绪平稳。", trait:"N", dir:1}
+];
+
+// --- 渲染问题 ---
+const qDiv = document.getElementById('questions');
+questions.forEach(q=>{
+  const div = document.createElement('div'); div.className='question';
+  div.innerHTML = `<div class="q-text"><strong>Q${q.id}.</strong> ${q.text}</div>
+  <div class="options" data-q="${q.id}">
+    <label><input type="radio" name="q${q.id}" value="4"> 非常符合</label>
+    <label><input type="radio" name="q${q.id}" value="3"> 符合</label>
+    <label><input type="radio" name="q${q.id}" value="2"> 不符合</label>
+    <label><input type="radio" name="q${q.id}" value="1"> 非常不符合</label>
+  </div>`;
+  qDiv.appendChild(div);
+});
+
+// --- 评分与结果生成 ---
+function computeResults() {
+  // initialize
+  const scores = {O:0,C:0,E:0,A:0,N:0};
+  const counts = {O:0,C:0,E:0,A:0,N:0};
+  for (let q of questions){
+    const els = document.getElementsByName('q'+q.id);
+    let val = null;
+    for (let r of els) if (r.checked) val = Number(r.value);
+    if (val===null) return {error:`请完成第 ${q.id} 题`};
+    // direction: if dir==1, higher val => higher trait. If dir==-1 reverse keyed.
+    const adjusted = q.dir===1 ? val : (5 - val); // reverse: 4->1,3->2,2->3,1->4 -> use 5-val
+    scores[q.trait] += adjusted;
+    counts[q.trait] += 1;
+  }
+  // compute averages  (scale 1..4)
+  const avg = {};
+  for (let t in scores) avg[t] = +(scores[t]/counts[t]).toFixed(2);
+
+  return {scores,avg};
+}
+
+function interpret(avg){
+  // interpret per trait and collect strengths/weaknesses
+  const strengths = [], weaknesses = [];
+  const traitInfo = {
+    O:{label:'开放性',descLow:'偏向实际、偏好熟悉的事物与流程',descHigh:'好奇、富于想象、接受新事物'},
+    C:{label:'尽责性',descLow:'可能较随意、组织性、计划性不足',descHigh:'可靠、有自我约束、计划性强'},
+    E:{label:'外向性',descLow:'更安静、独处时充电',descHigh:'社交活跃、表达直接、精力充沛'},
+    A:{label:'宜人性',descLow:'较重视自我而非取悦他人、直率',descHigh:'友善、合作、富有同理心'},
+    N:{label:'情绪稳定性',descLow:'情绪容易波动、敏感焦虑',descHigh:'情绪稳定、抗压能力强'}
+  };
+  const details = {};
+  for (let t in avg){
+    const v = avg[t];
+    let note='';
+    if (v>=3.1) { strengths.push(traitInfo[t].label); note=traitInfo[t].descHigh; }
+    else if (v<=1.9) { weaknesses.push(traitInfo[t].label); note=traitInfo[t].descLow; }
+    else note='中等水平';
+    details[t] = {label:traitInfo[t].label,value:v,note};
+  }
+
+  // determine dominant traits (top 2)
+  const sorted = Object.keys(avg).sort((a,b)=>avg[b]-avg[a]);
+  const dominant = sorted.slice(0,2);
+  const subdominant = sorted.slice(2,4);
+
+  // match boyfriend types: we define several archetypes
+  const archetypes = [
+    {id:'planner',name:'支持型规划者',tags:{C:3,A:2,N:3},desc:'负责可靠，注重稳定与承诺，适合喜欢安全和清晰生活节奏的人。'},
+    {id:'adventurer',name:'冒险的创意者',tags:{O:3,E:3,A:2},desc:'有创造力、爱冒险、带来新鲜感，适合喜欢尝试和刺激的人。'},
+    {id:'calm_guard',name:'稳重的守护者',tags:{A:3,N:3,C:2},desc:'温柔体贴且情绪稳定，擅长营造安全感，是理想的长期伴侣类型。'},
+    {id:'social_star',name:'社交型伴侣',tags:{E:3,O:2,A:2},desc:'外向、友好，喜欢社交活动，适合喜欢热闹生活的人。'},
+    {id:'intellectual',name:'知识型伴侣',tags:{O:3,C:2,N:2},desc:'思想深刻、有内涵，喜欢讨论与思考，适合重视精神交流的人。'}
+  ];
+
+  // score archetype fit: for each archetype compute similarity between user's avg and archetype tags
+  function archetypeScore(arch){
+    // simple heuristic: for each trait in arch.tags, prefer complementary or matching?
+    // For relationship fit, complementary strengths often balance; but we will prioritize compatibility as:
+    // if user is low in trait, archetype high in that trait may be complementary (positive);
+    // similarly high-high can be mutually reinforcing. We'll compute match = 0.6*similarity + 0.4*complement
+    let simSum=0, compSum=0, n=0;
+    for (let t in arch.tags){
+      n++;
+      const target = arch.tags[t]; // 1..3 relative
+      // normalize target to 1..4 scale roughly: map 1->1.5,2->2.5,3->3.5
+      const targVal = 1.5 + (target-1)*1;
+      const u = avg[t];
+      const sim = 1 - Math.abs(u - targVal)/3; // between 0 and ~1
+      simSum += sim;
+      // complement value: if user low (<=2), arch high(>=3) is good -> reward; if both high also ok
+      const comp = ( (u<=2 && targVal>=3) || (u>=3 && targVal>=3) ) ? 1 : 0.5;
+      compSum += comp;
+    }
+    return (0.6*(simSum/n) + 0.4*(compSum/n));
+  }
+
+  const scored = archetypes.map(a=>({...a,score:archetypeScore(a)})).sort((a,b)=>b.score-a.score);
+  const best = scored.slice(0,2);
+
+  return {details, strengths, weaknesses, dominant, best, sorted};
+}
+
+// --- UI Handlers ---
+document.getElementById('submitBtn').addEventListener('click',()=>{
+  const res = computeResults();
+  const out = document.getElementById('result');
+  if (res.error){ alert(res.error); return; }
+  const interp = interpret(res.avg);
+  // build html
+  let html = `<h3>测试结果</h3>`;
+  html += `<div class="small">平均分（1-4）：</div>`;
+  for (let t of ['O','C','E','A','N']){
+    const d = interp.details[t];
+    html += `<div class="trait"><strong>${d.label}：</strong> ${d.value} &nbsp; <div class="bar" style="margin-top:8px"><i style="width:${(d.value-1)/3*100}%"></i></div><div class="small" style="margin-top:6px">${d.note}</div></div>`;
+  }
+
+  // strengths/weaknesses
+  html += `<div style="margin-top:10px"><strong>主要性格优势：</strong> ${interp.strengths.length?interp.strengths.join('、'):'无明显高分优势'}</div>`;
+  html += `<div style="margin-top:6px"><strong>可能的性格短板：</strong> ${interp.weaknesses.length?interp.weaknesses.join('、'):'无明显弱项'}</div>`;
+
+  // Dominant traits
+  html += `<div style="margin-top:10px"><strong>主导特征：</strong> ${interp.dominant.map(x=>traitNames[x]).join('、')}</div>`;
+
+  // recommended archetypes
+  html += `<h4 style="margin-top:12px">推荐的男友/丈夫类型（基于性格匹配与互补）</h4>`;
+  interp.best.forEach(b=>{
+    html += `<div style="margin:8px 0;padding:10px;border-radius:6px;background:#f3f8ff"><strong>${b.name}</strong>（匹配度 ${(b.score*100).toFixed(0)}%）<div class="small" style="margin-top:6px">${b.desc}</div></div>`;
+  });
+
+  // practical advice
+  html += `<h4 style="margin-top:10px">相处建议</h4>`;
+  html += `<ul>
+    <li>基于你的性格优势，善用这些特点来选择和经营关系；比如立即沟通你的需要，或利用你的好奇心共同探索兴趣。</li>
+    <li>若你的情绪稳定性较低（N分数低），建议找一个情绪稳定、耐心的伴侣，同时学习情绪调节技巧。</li>
+    <li>若你较高的尽责性和对方也很尽责，两人容易形成稳定的组织生活，但也要注意不要太过僵化，安排留白与惊喜。</li>
+    <li>建议在交往初期开放讨论生活节奏、社交偏好与分工，确认长期期待是否一致。</li>
+  </ul>`;
+
+  html += `<div class="small" style="margin-top:10px">注：本测试为基于常见人格量表的非临床参考工具，建议结合实际交往观察和专业咨询。</div>`;
+
+  out.innerHTML = html; out.classList.remove('hidden'); out.scrollIntoView({behavior:'smooth'});
+});
+
+document.getElementById('fillRandom').addEventListener('click',()=>{
+  // random fill
+  for (let q of questions){
+    const options = document.getElementsByName('q'+q.id);
+    const r = Math.floor(Math.random()*4);
+    options[r].checked = true;
+  }
+  alert('已随机填充50题（测试用）。');
+});
+
+document.getElementById('reset').addEventListener('click',()=>{
+  document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
+  document.getElementById('result').classList.add('hidden'); document.getElementById('result').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+});
+
+</script>
+</body>
+</html>
