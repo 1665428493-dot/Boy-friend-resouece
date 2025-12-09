@@ -1,272 +1,872 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
-<meta charset="utf-8" />
-<meta name="viewport" content="width=device-width,initial-scale=1" />
-<title>性格与未来男友适配测试</title>
-<style>
-  body{font-family: system-ui, -apple-system, "Helvetica Neue", Arial; max-width:980px;margin:18px auto;padding:20px;color:#111;}
-  header{display:flex;align-items:center;gap:12px}
-  h1{margin:0;font-size:20px}
-  .intro{background:#f6f8fb;padding:12px;border-radius:8px;margin:12px 0;}
-  .question{padding:10px;border-bottom:1px solid #eee;}
-  .q-text{margin-bottom:8px}
-  .options label{margin-right:14px;cursor:pointer}
-  .btn-row{margin:18px 0;display:flex;gap:10px}
-  button{background:#2563eb;color:white;border:0;padding:8px 12px;border-radius:6px;cursor:pointer}
-  button.secondary{background:#e5e7eb;color:#111}
-  .result{background:#fff6ea;padding:14px;border-radius:8px;margin-top:18px;border:1px solid #f4d6a0}
-  .trait{margin:8px 0;padding:10px;border-radius:6px;background:#fff}
-  .bar{height:10px;background:#e6eefc;border-radius:6px;overflow:hidden}
-  .bar > i{display:block;height:100%;background:#2b6ef6}
-  footer{margin:28px 0;color:#666;font-size:13px}
-  .small{font-size:13px;color:#555}
-  .hidden{display:none}
-  canvas{max-width:100%}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>性格测试 & 男友适配分析</title>
+    <!-- 简化样式，避免CDN依赖问题 -->
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        body {
+            background-color: #f8fafc;
+            color: #1e293b;
+            min-height: 100vh;
+        }
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+        .hidden {
+            display: none !important;
+        }
+        /* 欢迎页样式 */
+        .welcome-page {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 40px 0;
+        }
+        .card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            padding: 30px;
+            width: 100%;
+            max-width: 400px;
+        }
+        .card-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+        .icon-box {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 24px;
+        }
+        .card-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: #1e293b;
+        }
+        .card-desc {
+            color: #64748b;
+            font-size: 14px;
+        }
+        .feature-list {
+            margin-bottom: 30px;
+        }
+        .feature-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 15px;
+        }
+        .feature-item i {
+            color: #8b5cf6;
+            margin-right: 10px;
+            margin-top: 2px;
+        }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            padding: 12px 0;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: opacity 0.2s;
+        }
+        .btn-primary:hover {
+            opacity: 0.9;
+        }
+        /* 答题页样式 */
+        .quiz-page {
+            padding: 40px 0;
+            min-height: 100vh;
+            display: none;
+        }
+        .quiz-card {
+            max-width: 400px;
+            padding: 25px;
+        }
+        .progress-wrap {
+            margin-bottom: 25px;
+        }
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #64748b;
+            margin-bottom: 5px;
+        }
+        .progress-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #8b5cf6, #ec4899);
+            width: 0;
+            transition: width 0.3s;
+        }
+        .question-text {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .options-wrap {
+            margin-bottom: 25px;
+        }
+        .option-item {
+            margin-bottom: 10px;
+        }
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 12px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .option-label:hover {
+            background: #f8fafc;
+        }
+        .option-input {
+            display: none;
+        }
+        .option-input:checked + .option-label {
+            border-color: #8b5cf6;
+            background: rgba(139, 92, 246, 0.05);
+        }
+        .option-radio {
+            width: 18px;
+            height: 18px;
+            border: 1px solid #cbd5e1;
+            border-radius: 50%;
+            margin-right: 10px;
+            position: relative;
+        }
+        .option-input:checked + .option-label .option-radio::after {
+            content: '';
+            position: absolute;
+            top: 3px;
+            left: 3px;
+            width: 10px;
+            height: 10px;
+            background: #8b5cf6;
+            border-radius: 50%;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 10px;
+        }
+        .btn-secondary {
+            padding: 10px 15px;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            color: #64748b;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .btn-secondary:hover {
+            background: #f8fafc;
+        }
+        .btn-secondary:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        /* 结果页样式 */
+        .result-page {
+            padding: 40px 0;
+            min-height: 100vh;
+            display: none;
+        }
+        .result-card {
+            max-width: 800px;
+            padding: 30px;
+        }
+        .result-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+        .result-icon {
+            width: 80px;
+            height: 80px;
+            font-size: 32px;
+            margin-bottom: 20px;
+        }
+        .score-wrap {
+            margin-bottom: 40px;
+        }
+        .score-title {
+            font-size: 18px;
+            font-weight: 500;
+            margin-bottom: 20px;
+        }
+        .score-item {
+            margin-bottom: 20px;
+        }
+        .score-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 14px;
+            margin-bottom: 5px;
+        }
+        .score-value {
+            color: #8b5cf6;
+            font-weight: 500;
+        }
+        .score-bar {
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .score-fill {
+            height: 100%;
+            background: #8b5cf6;
+            width: 0;
+            transition: width 0.5s;
+        }
+        .analysis-wrap {
+            margin-bottom: 40px;
+        }
+        .analysis-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+        .analysis-card {
+            padding: 20px;
+            border-radius: 12px;
+        }
+        .analysis-strength {
+            background: #f0fdf4;
+            border: 1px solid #dcfce7;
+        }
+        .analysis-weakness {
+            background: #fef2f2;
+            border: 1px solid #fee2e2;
+        }
+        .analysis-title {
+            display: flex;
+            align-items: center;
+            font-size: 16px;
+            font-weight: 500;
+            margin-bottom: 15px;
+        }
+        .analysis-title i {
+            margin-right: 8px;
+        }
+        .strength-icon {
+            color: #22c55e;
+        }
+        .weakness-icon {
+            color: #ef4444;
+        }
+        .analysis-list {
+            font-size: 14px;
+            color: #475569;
+        }
+        .analysis-item {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+        }
+        .analysis-item i {
+            margin-right: 8px;
+            margin-top: 2px;
+            font-size: 12px;
+        }
+        .match-wrap {
+            margin-bottom: 40px;
+        }
+        .match-item {
+            padding: 20px;
+            border: 1px solid #e2e8f0;
+            border-radius: 12px;
+            margin-bottom: 20px;
+        }
+        .match-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        .match-num {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #8b5cf6, #ec4899);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            margin-right: 10px;
+        }
+        .match-name {
+            font-size: 16px;
+            font-weight: 500;
+        }
+        .match-desc {
+            font-size: 14px;
+            color: #475569;
+            margin-bottom: 10px;
+        }
+        .match-reason {
+            font-size: 13px;
+            color: #64748b;
+        }
+        .restart-wrap {
+            text-align: center;
+        }
+    </style>
+    <!-- 极简图标库（内置，无需CDN） -->
+    <script>
+        // 模拟FontAwesome基础图标
+        document.addEventListener('DOMContentLoaded', () => {
+            const icons = {
+                'fa-heart-o': '❤️',
+                'fa-check-circle': '✓',
+                'fa-check': '✓',
+                'fa-plus-circle': '➕',
+                'fa-minus-circle': '➖',
+                'fa-star': '⭐',
+                'fa-exclamation-circle': '❗'
+            };
+            document.querySelectorAll('[class*="fa-"]').forEach(el => {
+                for (const [cls, icon] of Object.entries(icons)) {
+                    if (el.classList.contains(cls)) {
+                        el.textContent = icon;
+                        break;
+                    }
+                }
+            });
+        });
+    </script>
 </head>
 <body>
-<header>
-  <img src="" alt="" style="width:48px;height:48px;border-radius:8px;background:#eef;display:inline-block">
-  <div>
-    <h1>性格与未来男友适配测试（50题）</h1>
-    <div class="small">四点量表：非常符合 / 符合 / 不符合 / 非常不符合</div>
-  </div>
-</header>
+    <!-- 欢迎页 -->
+    <div class="welcome-page container" id="welcome-page">
+        <div class="card">
+            <div class="card-header">
+                <div class="icon-box">
+                    <span class="fa-heart-o"></span>
+                </div>
+                <h2 class="card-title">性格测试 & 男友适配分析</h2>
+                <p class="card-desc">50道题解锁你的性格密码，找到最适配的未来男友类型</p>
+            </div>
+            <div class="feature-list">
+                <div class="feature-item">
+                    <i class="fa-check-circle"></i>
+                    <p>基于大五人格模型的专业测试</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fa-check-circle"></i>
+                    <p>详细的性格优劣势分析</p>
+                </div>
+                <div class="feature-item">
+                    <i class="fa-check-circle"></i>
+                    <p>精准匹配3类适配男友类型</p>
+                </div>
+            </div>
+            <button id="start-test" class="btn-primary">开始测试</button>
+        </div>
+    </div>
 
-<div class="intro">
-  <strong>说明：</strong> 本测试包含50题，基于五大人格（开放性、尽责性、外向性、宜人性、情绪稳定性）设计。完成后会给出你的性格优势/弱点分析，并推荐最适配你的未来男友/丈夫类型与相处建议。此测试仅供参考，不作诊断。
-</div>
+    <!-- 答题页 -->
+    <div class="quiz-page container" id="quiz-page">
+        <div class="card quiz-card">
+            <!-- 进度条 -->
+            <div class="progress-wrap">
+                <div class="progress-header">
+                    <span>进度</span>
+                    <span id="progress-text">1/50</span>
+                </div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill"></div>
+                </div>
+            </div>
 
-<form id="quiz">
-  <div id="questions"></div>
+            <!-- 题目区域 -->
+            <div class="question-wrap">
+                <h3 class="question-text" id="question-text">加载中...</h3>
+                <div class="options-wrap" id="options-container">
+                    <!-- 选项动态生成 -->
+                </div>
+            </div>
 
-  <div class="btn-row">
-    <button type="button" id="submitBtn">提交并查看结果</button>
-    <button type="button" id="fillRandom" class="secondary">随机填充（测试用）</button>
-    <button type="button" id="reset" class="secondary">重置</button>
-  </div>
-</form>
+            <!-- 导航按钮 -->
+            <div class="btn-group">
+                <button id="prev-btn" class="btn-secondary" disabled>上一题</button>
+                <button id="next-btn" class="btn-secondary">下一题</button>
+            </div>
+        </div>
+    </div>
 
-<div id="result" class="result hidden" role="status" aria-live="polite"></div>
+    <!-- 结果页 -->
+    <div class="result-page container" id="result-page">
+        <div class="card result-card">
+            <div class="result-header">
+                <div class="icon-box result-icon">
+                    <span class="fa-star"></span>
+                </div>
+                <h2 class="card-title">你的性格分析 & 适配男友报告</h2>
+                <p class="card-desc">基于你的答题结果，为你生成专属分析报告</p>
+            </div>
 
-<footer>
-  <div>你可以把这个HTML文件放到任意服务器或直接打开查看（离线可用）。需要把它放在线上才能拥有真实网址。</div>
-</footer>
+            <!-- 性格维度得分 -->
+            <div class="score-wrap">
+                <h3 class="score-title">五大性格维度得分</h3>
+                <div class="score-list">
+                    <!-- 开放性 -->
+                    <div class="score-item">
+                        <div class="score-header">
+                            <span>开放性（创造力/好奇心）</span>
+                            <span id="openness-value" class="score-value">--</span>
+                        </div>
+                        <div class="score-bar">
+                            <div id="openness-fill" class="score-fill"></div>
+                        </div>
+                    </div>
+                    <!-- 尽责性 -->
+                    <div class="score-item">
+                        <div class="score-header">
+                            <span>尽责性（自律/责任感）</span>
+                            <span id="conscientiousness-value" class="score-value">--</span>
+                        </div>
+                        <div class="score-bar">
+                            <div id="conscientiousness-fill" class="score-fill"></div>
+                        </div>
+                    </div>
+                    <!-- 外倾性 -->
+                    <div class="score-item">
+                        <div class="score-header">
+                            <span>外倾性（社交/活力）</span>
+                            <span id="extraversion-value" class="score-value">--</span>
+                        </div>
+                        <div class="score-bar">
+                            <div id="extraversion-fill" class="score-fill"></div>
+                        </div>
+                    </div>
+                    <!-- 宜人性 -->
+                    <div class="score-item">
+                        <div class="score-header">
+                            <span>宜人性（友善/同理心）</span>
+                            <span id="agreeableness-value" class="score-value">--</span>
+                        </div>
+                        <div class="score-bar">
+                            <div id="agreeableness-fill" class="score-fill"></div>
+                        </div>
+                    </div>
+                    <!-- 神经质 -->
+                    <div class="score-item">
+                        <div class="score-header">
+                            <span>神经质（情绪稳定性）</span>
+                            <span id="neuroticism-value" class="score-value">--</span>
+                        </div>
+                        <div class="score-bar">
+                            <div id="neuroticism-fill" class="score-fill"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
 
-<script>
-// --- 问题与映射（50题）---
-// 每题对象：{id, text, trait, direction} direction: 1 means positively keyed, -1 means reverse keyed
-const traitNames = {O:'开放性', C:'尽责性', E:'外向性', A:'宜人性', N:'情绪稳定性（低N更稳定）'};
-const questions = [
-/* We'll generate 50 concise items balanced across traits. */
-{ id:1, text:"我喜欢尝试新事物和新想法。", trait:"O", dir:1},
-{ id:2, text:"我通常会按计划完成任务。", trait:"C", dir:1},
-{ id:3, text:"我在社交场合感觉很自在。", trait:"E", dir:1},
-{ id:4, text:"我倾向于体谅和帮助他人。", trait:"A", dir:1},
-{ id:5, text:"我在压力下很容易紧张或担心。", trait:"N", dir:-1},
-{ id:6, text:"我喜欢艺术、音乐或富有想象力的活动。", trait:"O", dir:1},
-{ id:7, text:"我会注意细节并守时。", trait:"C", dir:1},
-{ id:8, text:"我喜欢与人交谈并结交新朋友。", trait:"E", dir:1},
-{ id:9, text:"我通常信任和相信别人。", trait:"A", dir:1},
-{ id:10, text:"我能快速从失落或挫折中恢复。", trait:"N", dir:1},
-{ id:11, text:"我对抽象或理论性的话题感兴趣。", trait:"O", dir:1},
-{ id:12, text:"我会计划长期目标并为之努力。", trait:"C", dir:1},
-{ id:13, text:"我喜欢成为注意力的中心。", trait:"E", dir:1},
-{ id:14, text:"我在冲突中倾向于寻找和解。", trait:"A", dir:1},
-{ id:15, text:"我经常感到心情波动较大。", trait:"N", dir:-1},
-{ id:16, text:"我愿意接受新观点并改变想法。", trait:"O", dir:1},
-{ id:17, text:"我在工作/学习上自我要求较高。", trait:"C", dir:1},
-{ id:18, text:"我喜欢组织或参加聚会活动。", trait:"E", dir:1},
-{ id:19, text:"我会耐心倾听别人的想法与感受。", trait:"A", dir:1},
-{ id:20, text:"我容易对小事生气或焦虑。", trait:"N", dir:-1},
-{ id:21, text:"我对文化、历史或哲学话题感兴趣。", trait:"O", dir:1},
-{ id:22, text:"我会把事情做到最好而不是草率完成。", trait:"C", dir:1},
-{ id:23, text:"陌生人容易吸引我的注意和好奇。", trait:"E", dir:1},
-{ id:24, text:"我愿意为别人牺牲一些自己的利益。", trait:"A", dir:1},
-{ id:25, text:"我常常对自己的表现感到不满意并自我批评。", trait:"N", dir:-1},
-{ id:26, text:"我常发现新方法解决问题。", trait:"O", dir:1},
-{ id:27, text:"我为人可靠，朋友可以依靠我。", trait:"C", dir:1},
-{ id:28, text:"我喜欢团队合作胜过单打独斗。", trait:"E", dir:1},
-{ id:29, text:"我通常不会恶意批评他人。", trait:"A", dir:1},
-{ id:30, text:"我在压力情境下容易失眠或苦恼。", trait:"N", dir:-1},
-{ id:31, text:"我对新奇事物持开放态度。", trait:"O", dir:1},
-{ id:32, text:"我会按时完成分配给我的任务。", trait:"C", dir:1},
-{ id:33, text:"我常主动发起聊天或活动。", trait:"E", dir:1},
-{ id:34, text:"我会考虑别人的需求并给予支持。", trait:"A", dir:1},
-{ id:35, text:"我很难放松，经常担心未来。", trait:"N", dir:-1},
-{ id:36, text:"我喜欢探索不同的兴趣与爱好。", trait:"O", dir:1},
-{ id:37, text:"我能在限定时间内高效完成任务。", trait:"C", dir:1},
-{ id:38, text:"我在群体中表现得很外向和活跃。", trait:"E", dir:1},
-{ id:39, text:"我倾向于以合作而不是对抗解决问题。", trait:"A", dir:1},
-{ id:40, text:"我常因小事情感到烦恼。", trait:"N", dir:-1},
-{ id:41, text:"我喜欢想象不同可能性并做白日梦。", trait:"O", dir:1},
-{ id:42, text:"我会坚持完成枯燥或重复性的工作。", trait:"C", dir:1},
-{ id:43, text:"我喜欢在社交活动中活跃参与。", trait:"E", dir:1},
-{ id:44, text:"别人常说我是一个好相处的人。", trait:"A", dir:1},
-{ id:45, text:"我容易感到沮丧或无助。", trait:"N", dir:-1},
-{ id:46, text:"我愿意尝试不同的思维方式解决问题。", trait:"O", dir:1},
-{ id:47, text:"我会设定清晰的日程并遵守。", trait:"C", dir:1},
-{ id:48, text:"我在人多的场合感到精力充沛。", trait:"E", dir:1},
-{ id:49, text:"我在团队中通常关注集体和谐。", trait:"A", dir:1},
-{ id:50, text:"我在困难时刻能保持情绪平稳。", trait:"N", dir:1}
-];
+            <!-- 性格优劣势 -->
+            <div class="analysis-wrap">
+                <h3 class="score-title">性格优劣势分析</h3>
+                <div class="analysis-grid">
+                    <div class="analysis-card analysis-strength">
+                        <div class="analysis-title">
+                            <i class="strength-icon fa-plus-circle"></i>
+                            <span>性格优势</span>
+                        </div>
+                        <ul class="analysis-list" id="strengths-list">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                    <div class="analysis-card analysis-weakness">
+                        <div class="analysis-title">
+                            <i class="weakness-icon fa-minus-circle"></i>
+                            <span>性格待提升点</span>
+                        </div>
+                        <ul class="analysis-list" id="weaknesses-list">
+                            <!-- 动态生成 -->
+                        </ul>
+                    </div>
+                </div>
+            </div>
 
-// --- 渲染问题 ---
-const qDiv = document.getElementById('questions');
-questions.forEach(q=>{
-  const div = document.createElement('div'); div.className='question';
-  div.innerHTML = `<div class="q-text"><strong>Q${q.id}.</strong> ${q.text}</div>
-  <div class="options" data-q="${q.id}">
-    <label><input type="radio" name="q${q.id}" value="4"> 非常符合</label>
-    <label><input type="radio" name="q${q.id}" value="3"> 符合</label>
-    <label><input type="radio" name="q${q.id}" value="2"> 不符合</label>
-    <label><input type="radio" name="q${q.id}" value="1"> 非常不符合</label>
-  </div>`;
-  qDiv.appendChild(div);
-});
+            <!-- 适配男友类型 -->
+            <div class="match-wrap">
+                <h3 class="score-title">最适配的男友类型</h3>
+                <div id="match-types" class="match-list">
+                    <!-- 动态生成 -->
+                </div>
+            </div>
 
-// --- 评分与结果生成 ---
-function computeResults() {
-  // initialize
-  const scores = {O:0,C:0,E:0,A:0,N:0};
-  const counts = {O:0,C:0,E:0,A:0,N:0};
-  for (let q of questions){
-    const els = document.getElementsByName('q'+q.id);
-    let val = null;
-    for (let r of els) if (r.checked) val = Number(r.value);
-    if (val===null) return {error:`请完成第 ${q.id} 题`};
-    // direction: if dir==1, higher val => higher trait. If dir==-1 reverse keyed.
-    const adjusted = q.dir===1 ? val : (5 - val); // reverse: 4->1,3->2,2->3,1->4 -> use 5-val
-    scores[q.trait] += adjusted;
-    counts[q.trait] += 1;
-  }
-  // compute averages  (scale 1..4)
-  const avg = {};
-  for (let t in scores) avg[t] = +(scores[t]/counts[t]).toFixed(2);
+            <!-- 重新测试按钮 -->
+            <div class="restart-wrap">
+                <button id="restart-test" class="btn-primary">重新测试</button>
+            </div>
+        </div>
+    </div>
 
-  return {scores,avg};
-}
+    <script>
+        // 50道测试题目（基于大五人格）
+        const questions = [
+            // 开放性（10题）
+            { id: 1, text: "我喜欢尝试新的事物和体验", dimension: "openness", reverse: false },
+            { id: 2, text: "我对艺术、音乐或文学有浓厚兴趣", dimension: "openness", reverse: false },
+            { id: 3, text: "我不喜欢思考抽象的概念", dimension: "openness", reverse: true },
+            { id: 4, text: "我经常有创意性的想法", dimension: "openness", reverse: false },
+            { id: 5, text: "我对不同的文化和价值观持开放态度", dimension: "openness", reverse: false },
+            { id: 6, text: "我更喜欢按部就班的生活，不喜欢变化", dimension: "openness", reverse: true },
+            { id: 7, text: "我喜欢学习新的知识和技能", dimension: "openness", reverse: false },
+            { id: 8, text: "我觉得想象力不如实际行动重要", dimension: "openness", reverse: true },
+            { id: 9, text: "我经常反思人生的意义和目的", dimension: "openness", reverse: false },
+            { id: 10, text: "我对新奇的想法总是持怀疑态度", dimension: "openness", reverse: true },
+            
+            // 尽责性（10题）
+            { id: 11, text: "我做事总是有条理、有计划", dimension: "conscientiousness", reverse: false },
+            { id: 12, text: "我经常拖延任务直到最后一刻", dimension: "conscientiousness", reverse: true },
+            { id: 13, text: "我对自己的承诺总是认真对待", dimension: "conscientiousness", reverse: false },
+            { id: 14, text: "我做事比较随意，不喜欢被规则束缚", dimension: "conscientiousness", reverse: true },
+            { id: 15, text: "我总是按时完成工作和任务", dimension: "conscientiousness", reverse: false },
+            { id: 16, text: "我不太注重细节，容易粗心大意", dimension: "conscientiousness", reverse: true },
+            { id: 17, text: "我有良好的时间管理习惯", dimension: "conscientiousness", reverse: false },
+            { id: 18, text: "我经常忘记重要的事情", dimension: "conscientiousness", reverse: true },
+            { id: 19, text: "我对自己的目标有清晰的规划", dimension: "conscientiousness", reverse: false },
+            { id: 20, text: "我做事缺乏毅力，容易半途而废", dimension: "conscientiousness", reverse: true },
+            
+            // 外倾性（10题）
+            { id: 21, text: "我喜欢参加社交活动，结识新朋友", dimension: "extraversion", reverse: false },
+            { id: 22, text: "我在独处时感到更放松和舒适", dimension: "extraversion", reverse: true },
+            { id: 23, text: "我说话比较直接，喜欢表达自己的想法", dimension: "extraversion", reverse: false },
+            { id: 24, text: "我在陌生人面前会感到紧张和害羞", dimension: "extraversion", reverse: true },
+            { id: 25, text: "我充满活力，喜欢热闹的环境", dimension: "extraversion", reverse: false },
+            { id: 26, text: "我宁愿看书也不愿意参加聚会", dimension: "extraversion", reverse: true },
+            { id: 27, text: "我很容易和别人建立亲密的关系", dimension: "extraversion", reverse: false },
+            { id: 28, text: "我不喜欢成为关注的焦点", dimension: "extraversion", reverse: true },
+            { id: 29, text: "我喜欢主动发起活动和邀约", dimension: "extraversion", reverse: false },
+            { id: 30, text: "我在社交场合中容易感到疲惫", dimension: "extraversion", reverse: true },
+            
+            // 宜人性（10题）
+            { id: 31, text: "我很容易理解和体谅他人的感受", dimension: "agreeableness", reverse: false },
+            { id: 32, text: "我觉得大多数人都不值得信任", dimension: "agreeableness", reverse: true },
+            { id: 33, text: "我愿意帮助有需要的人，即使牺牲自己的时间", dimension: "agreeableness", reverse: false },
+            { id: 34, text: "我比较固执，不容易接受他人的意见", dimension: "agreeableness", reverse: true },
+            { id: 35, text: "我避免和他人发生冲突，喜欢和谐的关系", dimension: "agreeableness", reverse: false },
+            { id: 36, text: "我经常批评和指责他人的错误", dimension: "agreeableness", reverse: true },
+            { id: 37, text: "我对他人的需求很敏感，愿意伸出援手", dimension: "agreeableness", reverse: false },
+            { id: 38, text: "我更关注自己的利益，而非他人", dimension: "agreeableness", reverse: true },
+            { id: 39, text: "我善于倾听他人的烦恼和问题", dimension: "agreeableness", reverse: false },
+            { id: 40, text: "我很难原谅他人的过错", dimension: "agreeableness", reverse: true },
+            
+            // 神经质（10题）
+            { id: 41, text: "我经常感到焦虑或紧张", dimension: "neuroticism", reverse: false },
+            { id: 42, text: "我能很好地控制自己的情绪，很少发脾气", dimension: "neuroticism", reverse: true },
+            { id: 43, text: "我对批评和拒绝非常敏感", dimension: "neuroticism", reverse: false },
+            { id: 44, text: "我面对压力时能保持冷静和理智", dimension: "neuroticism", reverse: true },
+            { id: 45, text: "我经常担心未来可能发生的坏事", dimension: "neuroticism", reverse: false },
+            { id: 46, text: "我对生活中的小挫折能很快释怀", dimension: "neuroticism", reverse: true },
+            { id: 47, text: "我容易感到沮丧或情绪低落", dimension: "neuroticism", reverse: false },
+            { id: 48, text: "我对自己的情绪状态感到满意和稳定", dimension: "neuroticism", reverse: true },
+            { id: 49, text: "我经常感到不安或缺乏安全感", dimension: "neuroticism", reverse: false },
+            { id: 50, text: "我能轻松应对生活中的变化和挑战", dimension: "neuroticism", reverse: true }
+        ];
 
-function interpret(avg){
-  // interpret per trait and collect strengths/weaknesses
-  const strengths = [], weaknesses = [];
-  const traitInfo = {
-    O:{label:'开放性',descLow:'偏向实际、偏好熟悉的事物与流程',descHigh:'好奇、富于想象、接受新事物'},
-    C:{label:'尽责性',descLow:'可能较随意、组织性、计划性不足',descHigh:'可靠、有自我约束、计划性强'},
-    E:{label:'外向性',descLow:'更安静、独处时充电',descHigh:'社交活跃、表达直接、精力充沛'},
-    A:{label:'宜人性',descLow:'较重视自我而非取悦他人、直率',descHigh:'友善、合作、富有同理心'},
-    N:{label:'情绪稳定性',descLow:'情绪容易波动、敏感焦虑',descHigh:'情绪稳定、抗压能力强'}
-  };
-  const details = {};
-  for (let t in avg){
-    const v = avg[t];
-    let note='';
-    if (v>=3.1) { strengths.push(traitInfo[t].label); note=traitInfo[t].descHigh; }
-    else if (v<=1.9) { weaknesses.push(traitInfo[t].label); note=traitInfo[t].descLow; }
-    else note='中等水平';
-    details[t] = {label:traitInfo[t].label,value:v,note};
-  }
+        // 选项分值
+        const options = [
+            { text: "非常符合", value: 4 },
+            { text: "符合", value: 3 },
+            { text: "不符合", value: 2 },
+            { text: "非常不符合", value: 1 }
+        ];
 
-  // determine dominant traits (top 2)
-  const sorted = Object.keys(avg).sort((a,b)=>avg[b]-avg[a]);
-  const dominant = sorted.slice(0,2);
-  const subdominant = sorted.slice(2,4);
+        // 全局变量
+        let currentQuestionIndex = 0;
+        let scores = {
+            openness: 0,
+            conscientiousness: 0,
+            extraversion: 0,
+            agreeableness: 0,
+            neuroticism: 0
+        };
+        let userAnswers = Array(questions.length).fill(null);
 
-  // match boyfriend types: we define several archetypes
-  const archetypes = [
-    {id:'planner',name:'支持型规划者',tags:{C:3,A:2,N:3},desc:'负责可靠，注重稳定与承诺，适合喜欢安全和清晰生活节奏的人。'},
-    {id:'adventurer',name:'冒险的创意者',tags:{O:3,E:3,A:2},desc:'有创造力、爱冒险、带来新鲜感，适合喜欢尝试和刺激的人。'},
-    {id:'calm_guard',name:'稳重的守护者',tags:{A:3,N:3,C:2},desc:'温柔体贴且情绪稳定，擅长营造安全感，是理想的长期伴侣类型。'},
-    {id:'social_star',name:'社交型伴侣',tags:{E:3,O:2,A:2},desc:'外向、友好，喜欢社交活动，适合喜欢热闹生活的人。'},
-    {id:'intellectual',name:'知识型伴侣',tags:{O:3,C:2,N:2},desc:'思想深刻、有内涵，喜欢讨论与思考，适合重视精神交流的人。'}
-  ];
+        // DOM元素
+        const welcomePage = document.getElementById('welcome-page');
+        const quizPage = document.getElementById('quiz-page');
+        const resultPage = document.getElementById('result-page');
+        const startTestBtn = document.getElementById('start-test');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressText = document.getElementById('progress-text');
+        const progressFill = document.getElementById('progress-fill');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const restartTestBtn = document.getElementById('restart-test');
 
-  // score archetype fit: for each archetype compute similarity between user's avg and archetype tags
-  function archetypeScore(arch){
-    // simple heuristic: for each trait in arch.tags, prefer complementary or matching?
-    // For relationship fit, complementary strengths often balance; but we will prioritize compatibility as:
-    // if user is low in trait, archetype high in that trait may be complementary (positive);
-    // similarly high-high can be mutually reinforcing. We'll compute match = 0.6*similarity + 0.4*complement
-    let simSum=0, compSum=0, n=0;
-    for (let t in arch.tags){
-      n++;
-      const target = arch.tags[t]; // 1..3 relative
-      // normalize target to 1..4 scale roughly: map 1->1.5,2->2.5,3->3.5
-      const targVal = 1.5 + (target-1)*1;
-      const u = avg[t];
-      const sim = 1 - Math.abs(u - targVal)/3; // between 0 and ~1
-      simSum += sim;
-      // complement value: if user low (<=2), arch high(>=3) is good -> reward; if both high also ok
-      const comp = ( (u<=2 && targVal>=3) || (u>=3 && targVal>=3) ) ? 1 : 0.5;
-      compSum += comp;
-    }
-    return (0.6*(simSum/n) + 0.4*(compSum/n));
-  }
+        // 初始化测试
+        startTestBtn.addEventListener('click', () => {
+            welcomePage.style.display = 'none';
+            quizPage.style.display = 'block';
+            renderQuestion();
+        });
 
-  const scored = archetypes.map(a=>({...a,score:archetypeScore(a)})).sort((a,b)=>b.score-a.score);
-  const best = scored.slice(0,2);
+        // 重新测试
+        restartTestBtn.addEventListener('click', () => {
+            currentQuestionIndex = 0;
+            scores = { openness: 0, conscientiousness: 0, extraversion: 0, agreeableness: 0, neuroticism: 0 };
+            userAnswers = Array(questions.length).fill(null);
+            resultPage.style.display = 'none';
+            welcomePage.style.display = 'flex';
+        });
 
-  return {details, strengths, weaknesses, dominant, best, sorted};
-}
+        // 上一题
+        prevBtn.addEventListener('click', () => {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                renderQuestion();
+                updateNavButtons();
+            }
+        });
 
-// --- UI Handlers ---
-document.getElementById('submitBtn').addEventListener('click',()=>{
-  const res = computeResults();
-  const out = document.getElementById('result');
-  if (res.error){ alert(res.error); return; }
-  const interp = interpret(res.avg);
-  // build html
-  let html = `<h3>测试结果</h3>`;
-  html += `<div class="small">平均分（1-4）：</div>`;
-  for (let t of ['O','C','E','A','N']){
-    const d = interp.details[t];
-    html += `<div class="trait"><strong>${d.label}：</strong> ${d.value} &nbsp; <div class="bar" style="margin-top:8px"><i style="width:${(d.value-1)/3*100}%"></i></div><div class="small" style="margin-top:6px">${d.note}</div></div>`;
-  }
+        // 下一题/提交
+        nextBtn.addEventListener('click', () => {
+            // 检查是否选择答案
+            const selectedOption = document.querySelector('input[name="option"]:checked');
+            if (!selectedOption && currentQuestionIndex < questions.length - 1) {
+                alert('请选择一个选项继续');
+                return;
+            }
 
-  // strengths/weaknesses
-  html += `<div style="margin-top:10px"><strong>主要性格优势：</strong> ${interp.strengths.length?interp.strengths.join('、'):'无明显高分优势'}</div>`;
-  html += `<div style="margin-top:6px"><strong>可能的性格短板：</strong> ${interp.weaknesses.length?interp.weaknesses.join('、'):'无明显弱项'}</div>`;
+            // 保存答案
+            if (selectedOption) {
+                const answerValue = parseInt(selectedOption.value);
+                userAnswers[currentQuestionIndex] = answerValue;
+                
+                // 计算分值（反向题反转）
+                const question = questions[currentQuestionIndex];
+                const finalValue = question.reverse ? 5 - answerValue : answerValue;
+                scores[question.dimension] += finalValue;
+            }
 
-  // Dominant traits
-  html += `<div style="margin-top:10px"><strong>主导特征：</strong> ${interp.dominant.map(x=>traitNames[x]).join('、')}</div>`;
+            // 最后一题显示结果
+            if (currentQuestionIndex === questions.length - 1) {
+                calculateResults();
+                quizPage.style.display = 'none';
+                resultPage.style.display = 'block';
+                return;
+            }
 
-  // recommended archetypes
-  html += `<h4 style="margin-top:12px">推荐的男友/丈夫类型（基于性格匹配与互补）</h4>`;
-  interp.best.forEach(b=>{
-    html += `<div style="margin:8px 0;padding:10px;border-radius:6px;background:#f3f8ff"><strong>${b.name}</strong>（匹配度 ${(b.score*100).toFixed(0)}%）<div class="small" style="margin-top:6px">${b.desc}</div></div>`;
-  });
+            // 下一题
+            currentQuestionIndex++;
+            renderQuestion();
+            updateNavButtons();
+        });
 
-  // practical advice
-  html += `<h4 style="margin-top:10px">相处建议</h4>`;
-  html += `<ul>
-    <li>基于你的性格优势，善用这些特点来选择和经营关系；比如立即沟通你的需要，或利用你的好奇心共同探索兴趣。</li>
-    <li>若你的情绪稳定性较低（N分数低），建议找一个情绪稳定、耐心的伴侣，同时学习情绪调节技巧。</li>
-    <li>若你较高的尽责性和对方也很尽责，两人容易形成稳定的组织生活，但也要注意不要太过僵化，安排留白与惊喜。</li>
-    <li>建议在交往初期开放讨论生活节奏、社交偏好与分工，确认长期期待是否一致。</li>
-  </ul>`;
+        // 渲染题目
+        function renderQuestion() {
+            const question = questions[currentQuestionIndex];
+            
+            // 更新进度
+            progressText.textContent = `${currentQuestionIndex + 1}/${questions.length}`;
+            progressFill.style.width = `${((currentQuestionIndex + 1) / questions.length) * 100}%`;
+            
+            // 更新题目
+            questionText.textContent = question.text;
+            
+            // 清空选项
+            optionsContainer.innerHTML = '';
+            
+            // 生成选项
+            options.forEach(option => {
+                const optionId = `option-${option.value}`;
+                const isChecked = userAnswers[currentQuestionIndex] === option.value;
+                
+                const optionHtml = `
+                    <div class="option-item">
+                        <input type="radio" id="${optionId}" name="option" value="${option.value}" class="option-input" ${isChecked ? 'checked' : ''}>
+                        <label for="${optionId}" class="option-label">
+                            <span class="option-radio"></span>
+                            <span>${option.text}</span>
+                        </label>
+                    </div>
+                `;
+                optionsContainer.innerHTML += optionHtml;
+            });
 
-  html += `<div class="small" style="margin-top:10px">注：本测试为基于常见人格量表的非临床参考工具，建议结合实际交往观察和专业咨询。</div>`;
+            updateNavButtons();
+        }
 
-  out.innerHTML = html; out.classList.remove('hidden'); out.scrollIntoView({behavior:'smooth'});
-});
+        // 更新导航按钮
+        function updateNavButtons() {
+            prevBtn.disabled = currentQuestionIndex === 0;
+            nextBtn.textContent = currentQuestionIndex === questions.length - 1 ? '查看结果' : '下一题';
+        }
 
-document.getElementById('fillRandom').addEventListener('click',()=>{
-  // random fill
-  for (let q of questions){
-    const options = document.getElementsByName('q'+q.id);
-    const r = Math.floor(Math.random()*4);
-    options[r].checked = true;
-  }
-  alert('已随机填充50题（测试用）。');
-});
+        // 计算结果
+        function calculateResults() {
+            // 维度得分
+            const dimensionScores = {
+                openness: scores.openness,
+                conscientiousness: scores.conscientiousness,
+                extraversion: scores.extraversion,
+                agreeableness: scores.agreeableness,
+                neuroticism: scores.neuroticism
+            };
 
-document.getElementById('reset').addEventListener('click',()=>{
-  document.querySelectorAll('input[type=radio]').forEach(i=>i.checked=false);
-  document.getElementById('result').classList.add('hidden'); document.getElementById('result').innerHTML='';
-  window.scrollTo({top:0,behavior:'smooth'});
-});
+            // 显示得分和进度条
+            Object.keys(dimensionScores).forEach(dimension => {
+                const scoreValue = document.getElementById(`${dimension}-value`);
+                const scoreFill = document.getElementById(`${dimension}-fill`);
+                scoreValue.textContent = `${dimensionScores[dimension]}/40`;
+                
+                // 延迟动画
+                setTimeout(() => {
+                    scoreFill.style.width = `${(dimensionScores[dimension] / 40) * 100}%`;
+                }, 300);
+            });
 
-</script>
+            // 分析优劣势
+            const strengths = [];
+            const weaknesses = [];
+
+            // 开放性
+            if (dimensionScores.openness >= 30) strengths.push('创造力强，对新事物充满好奇心，有丰富的想象力');
+            else if (dimensionScores.openness <= 20) weaknesses.push('相对保守，对新事物接受度较低，缺乏创意性思维');
+
+            // 尽责性
+            if (dimensionScores.conscientiousness >= 30) strengths.push('高度自律，有强烈的责任感，做事有条理、有计划');
+            else if (dimensionScores.conscientiousness <= 20) weaknesses.push('缺乏自律性，容易拖延，做事缺乏规划和条理性');
+
+            // 外倾性
+            if (dimensionScores.extraversion >= 30) strengths.push('社交能力强，充满活力，善于表达自己，容易建立人际关系');
+            else if (dimensionScores.extraversion <= 20) weaknesses.push('偏内向，社交主动性不足，在陌生环境中容易感到紧张');
+
+            // 宜人性
+            if (dimensionScores.agreeableness >= 30) strengths.push('同理心强，友善包容，善于倾听，人际关系和谐');
+            else if (dimensionScores.agreeableness <= 20) weaknesses.push('缺乏同理心，容易固执己见，人际关系中易产生冲突');
+
+            // 神经质（得分越低越好）
+            if (dimensionScores.neuroticism <= 20) strengths.push('情绪稳定，抗压能力强，能冷静应对生活中的挑战');
+            else if (dimensionScores.neuroticism >= 30) weaknesses.push('情绪波动较大，容易焦虑紧张，抗压能力较弱');
+
+            // 兜底
+            if (strengths.length === 0) strengths.push('性格均衡，各方面发展较为协调');
+            if (weaknesses.length === 0) weaknesses.push('暂无明显待提升点，性格状态良好');
+
+            // 渲染优劣势
+            const strengthsList = document.getElementById('strengths-list');
+            const weaknessesList = document.getElementById('weaknesses-list');
+            
+            strengthsList.innerHTML = strengths.map(str => `
+                <li class="analysis-item"><i class="fa-check-circle"></i>${str}</li>
+            `).join('');
+            
+            weaknessesList.innerHTML = weaknesses.map(weak => `
+                <li class="analysis-item"><i class="fa-exclamation-circle"></i>${weak}</li>
+            `).join('');
+
+            // 匹配男友类型
+            const matchTypes = getMatchTypes(dimensionScores);
+            const matchContainer = document.getElementById('match-types');
+            
+            matchContainer.innerHTML = matchTypes.map((type, index) => `
+                <div class="match-item">
+                    <div class="match-header">
+                        <div class="match-num">${index + 1}</div>
+                        <h4 class="match-name">${type.name}</h4>
+                    </div>
+                    <p class="match-desc">${type.description}</p>
+                    <p class="match-reason"><strong>适配理由：</strong>${type.reason}</p>
+                </div>
+            `).join('');
+        }
+
+        // 匹配男友类型逻辑
+        function getMatchTypes(scores) {
+            const matchTypes = [];
+            
+            // 稳重成熟型
+            if (scores.conscientiousness >= 25 || scores.neuroticism <= 25) {
+                matchTypes.push({
+                    name: "稳重成熟型",
+                    description: "这类男生通常有强烈的责任感，做事稳重可靠，情绪稳定，有清晰的人生规划。他们成熟、理性，能给你带来安全感和稳定的生活。",
+                    reason: `你的性格${scores.conscientiousness >= 25 ? '同样注重责任感和规划' : '需要一个情绪稳定的伴侣来提供安全感'}，与稳重成熟型男生相处能形成互补或共鸣，共同构建稳定的关系。`
+                });
+            }
+
+            // 阳光开朗型
+            if (scores.extraversion >= 25 || scores.agreeableness >= 25) {
+                matchTypes.push({
+                    name: "阳光开朗型",
+                    description: "这类男生充满活力，乐观积极，社交能力强，善于表达情感。他们能给生活带来乐趣和新鲜感，懂得关心和体谅他人。",
+                    reason: `你的${scores.extraversion >= 25 ? '外向性格' : '友善特质'}与阳光开朗型男生高度契合，彼此能在社交和情感表达上产生共鸣，让关系充满活力。`
+                });
+            }
+
+            // 温柔体贴型
+            if (scores.agreeableness >= 25 || scores.neuroticism >= 25) {
+                matchTypes.push({
+                    name: "温柔体贴型",
+                    description: "这类男生同理心强，善于倾听，懂得照顾他人的情绪和需求。他们温柔、包容，能理解你的感受，给予充分的情感支持。",
+                    reason: `${scores.agreeableness >= 25 ? '你本身就很善于理解他人，与温柔体贴型男生相处能互相理解和支持' : '你需要一个能理解和包容你情绪的伴侣，温柔体贴型男生能给予你足够的情感安全感'}。`
+                });
+            }
+
+            // 补充创意有趣型
+            if (scores.openness >= 25 && matchTypes.length < 3) {
+                matchTypes.push({
+                    name: "创意有趣型",
+                    description: "这类男生富有创造力和好奇心，喜欢尝试新事物，思维活跃。他们能带你体验不同的生活方式，让关系充满新鲜感和惊喜。",
+                    reason: "你的开放性得分较高，对新鲜事物充满好奇，与创意有趣型男生能一起探索生活的多种可能性，共同成长。"
+                });
+            }
+
+            // 确保至少3个类型
+            while (matchTypes.length < 3) {
+                matchTypes.push({
+                    name: matchTypes.length === 0 ? "稳重成熟型" : matchTypes.length === 1 ? "阳光开朗型" : "温柔体贴型",
+                    description: matchTypes.length === 0 
+                        ? "这类男生通常有强烈的责任感，做事稳重可靠，情绪稳定，有清晰的人生规划。他们成熟、理性，能给你带来安全感和稳定的生活。"
+                        : matchTypes.length === 1
+                            ? "这类男生充满活力，乐观积极，社交能力强，善于表达情感。他们能给生活带来乐趣和新鲜感，懂得关心和体谅他人。"
+                            : "这类男生同理心强，善于倾听，懂得照顾他人的情绪和需求。他们温柔、包容，能理解你的感受，给予充分的情感支持。",
+                    reason: matchTypes.length === 0
+                        ? "你的性格需要一个稳定可靠的伴侣来提供安全感，稳重成熟型男生能满足这一需求。"
+                        : matchTypes.length === 1
+                            ? "阳光开朗型男生能为你的生活带来更多乐趣和活力，弥补性格中的内向或沉闷。"
+                            : "温柔体贴型男生能给予你充分的情感支持和理解，让关系更加和谐。"
+                });
+            }
+
+            return matchTypes.slice(0, 3);
+        }
+    </script>
 </body>
 </html>
